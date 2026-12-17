@@ -21,6 +21,10 @@
   --train-soft: #d8f0e1;
   --weight: #7b4bc4;
   --weight-soft: #ebe2f8;
+  --fat: #9a7400;
+  --fat-soft: #f5ebc6;
+  --carbs: #ad3867;
+  --carbs-soft: #f7dde7;
   --warn: #9a5b00;
   --warn-soft: #fdf1d8;
   --danger: #b4232f;
@@ -45,6 +49,10 @@
   --train-soft: #133523;
   --weight: #a07fdc;
   --weight-soft: #2a1f3f;
+  --fat: #d9a92e;
+  --fat-soft: #33290c;
+  --carbs: #e0779f;
+  --carbs-soft: #3a1726;
   --warn: #f0b85a;
   --warn-soft: #36290f;
   --danger: #f2707b;
@@ -69,6 +77,10 @@
   --color-train-soft: var(--train-soft);
   --color-weight: var(--weight);
   --color-weight-soft: var(--weight-soft);
+  --color-fat: var(--fat);
+  --color-fat-soft: var(--fat-soft);
+  --color-carbs: var(--carbs);
+  --color-carbs-soft: var(--carbs-soft);
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
   --color-danger: var(--danger);

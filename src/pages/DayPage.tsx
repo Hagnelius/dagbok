@@ -4,7 +4,7 @@ import { Button, Card, Empty, OriginBadge, Progress, SectionTitle, Sheet, TextIn
 import EntryEditor from '../components/EntryEditor'
 import WorkoutForm from '../components/WorkoutForm'
 import InstallHint from '../components/InstallHint'
-import { useDay, useLatestWeight, useProfile, useToday } from '../hooks'
+import { useDay, useLatestWeight, useToday } from '../hooks'
 import { addDays, capitalize, formatLong, formatShort, relativeDayLabel } from '../lib/dates'
 import { db } from '../lib/db'
 import { dailyFeedback } from '../lib/feedback'
@@ -19,7 +19,6 @@ import { navigate } from '../router'
 export default function DayPage({ date }: { date: string }) {
   const today = useToday()
   const day = useDay(date)
-  const profile = useProfile()
   const latestWeight = useLatestWeight(date)
   const [editEntry, setEditEntry] = useState<FoodEntry | null>(null)
   const [editWorkout, setEditWorkout] = useState<Workout | null>(null)
@@ -46,7 +45,9 @@ export default function DayPage({ date }: { date: string }) {
   const { totals, budget, goal, entries, workouts, measurements, settings } = day
   const proteinGoal = goal?.protein ?? 0
   const feedback = dailyFeedback({ isToday, isPast: date < today, entryCount: entries.length, eaten: totals.kcal, budget: budget.budget, protein: totals.protein, proteinGoal, week, exerciseExtra: budget.adjustment })
-  const tracked = profile?.trackedNutrients ?? ['kcal', 'protein']
+  // Fett och kolhydrater: målets värden, annars samma fördelning som vid beräkningen (30 % fett, resten kolhydrater).
+  const fatGoal = goal?.fat ?? Math.round(((goal?.kcal ?? 0) * 0.3) / 9)
+  const carbsGoal = goal?.carbs ?? Math.max(0, Math.round(((goal?.kcal ?? 0) - proteinGoal * 4 - fatGoal * 9) / 4))
   const bars = calorieBars(totals.kcal, budget.baseKcal, budget.adjustment)
 
   return (
@@ -85,6 +86,13 @@ export default function DayPage({ date }: { date: string }) {
                 <p className="text-[15px] font-semibold tabular">{totals.protein >= proteinGoal ? 'Mål nått' : `${fmtInt(proteinGoal - totals.protein)} g kvar`}</p>
               </div>
               <div className="mt-2"><Progress color="protein" value={totals.protein} max={proteinGoal} label="Protein" valueText={`${fmtInt(totals.protein)} av ${fmtInt(proteinGoal)} gram`} /></div>
+              {([['fat', 'Fett', totals.fat, fatGoal, totals.fatIncomplete], ['carbs', 'Kolhydrater', totals.carbs, carbsGoal, totals.carbsIncomplete]] as const).map(([key, name, value, max, incomplete]) => (
+                <div key={key} className="mt-3">
+                  <p className="tabular text-[15px]"><span className="font-bold">{fmtInt(value)}</span> <span className="text-muted">av {fmtInt(max)} g {name.toLowerCase()}{incomplete && totals.count > 0 ? '*' : ''}</span></p>
+                  <div className="mt-1.5"><Progress color={key} value={value} max={max} label={name} valueText={`${fmtInt(value)} av ${fmtInt(max)} gram`} /></div>
+                </div>
+              ))}
+              {(totals.fatIncomplete || totals.carbsIncomplete) && totals.count > 0 && <p className="text-xs text-muted mt-1">* vissa poster saknar värde</p>}
               {bars.extraCap > 0 && (
                 <div className="mt-4" data-testid="traningsstapel">
                   <div className="flex items-baseline justify-between gap-2">
@@ -96,14 +104,6 @@ export default function DayPage({ date }: { date: string }) {
                   <div className="mt-2"><Progress color="train" value={bars.extraUsed} max={bars.extraCap} label="Extrakalorier från träning" valueText={`${fmtInt(bars.extraUsed)} av ${fmtInt(bars.extraCap)} kcal från träning använda`} /></div>
                   <p className="text-sm text-muted mt-1">{settings.exerciseCalorieMode === 'alla' ? 'All' : `${settings.exerciseCaloriePercent} % av`} dagens uppskattade träning ({fmtInt(budget.exerciseKcal)} kcal). Fylls när du ätit mer än grundmålet.</p>
                 </div>
-              )}
-              {(tracked.includes('fat') || tracked.includes('carbs')) && (
-                <p className="text-sm text-muted mt-3 tabular">
-                  {tracked.includes('fat') && <>Fett {fmtInt(totals.fat)}{goal.fat ? ` / ${goal.fat}` : ''} g{totals.fatIncomplete && totals.count > 0 ? '*' : ''}</>}
-                  {tracked.includes('fat') && tracked.includes('carbs') && ' · '}
-                  {tracked.includes('carbs') && <>Kolhydrater {fmtInt(totals.carbs)}{goal.carbs ? ` / ${goal.carbs}` : ''} g{totals.carbsIncomplete && totals.count > 0 ? '*' : ''}</>}
-                  {(totals.fatIncomplete || totals.carbsIncomplete) && totals.count > 0 && <span className="block text-xs">* vissa poster saknar värde</span>}
-                </p>
               )}
               <details className="mt-3 text-[15px]">
                 <summary className="cursor-pointer text-brand font-semibold min-h-11 flex items-center">Så räknas dagens budget</summary>

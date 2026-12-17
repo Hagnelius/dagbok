@@ -133,11 +133,11 @@ export function Stepper({ value, onChange, step = 1, min = 0, label, format }: {
 }
 
 /** Progressindikator. Överskridet mål visas lugnt med streckat mönster i stället för röd färg. */
-export function Progress({ value, max, color, label, valueText }: { value: number; max: number; color: 'kcal' | 'protein' | 'train' | 'weight'; label: string; valueText: string }) {
+export function Progress({ value, max, color, label, valueText }: { value: number; max: number; color: 'kcal' | 'protein' | 'train' | 'weight' | 'fat' | 'carbs'; label: string; valueText: string }) {
   const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0
   const over = max > 0 && value > max
-  const bg: Record<string, string> = { kcal: 'bg-kcal', protein: 'bg-protein', train: 'bg-train', weight: 'bg-weight' }
-  const soft: Record<string, string> = { kcal: 'bg-kcal-soft', protein: 'bg-protein-soft', train: 'bg-train-soft', weight: 'bg-weight-soft' }
+  const bg: Record<string, string> = { kcal: 'bg-kcal', protein: 'bg-protein', train: 'bg-train', weight: 'bg-weight', fat: 'bg-fat', carbs: 'bg-carbs' }
+  const soft: Record<string, string> = { kcal: 'bg-kcal-soft', protein: 'bg-protein-soft', train: 'bg-train-soft', weight: 'bg-weight-soft', fat: 'bg-fat-soft', carbs: 'bg-carbs-soft' }
   return (
     <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={Math.round(max)} aria-valuenow={Math.round(value)} aria-valuetext={valueText}
       className={cx('h-3 rounded-full overflow-hidden', soft[color])}>
